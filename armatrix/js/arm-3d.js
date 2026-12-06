@@ -237,7 +237,7 @@ function loadArmModel() {
   draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.183.0/examples/jsm/libs/draco/');
   loader.setDRACOLoader(draco);
 
-  loader.load('/armatrix/assets/models/robotic_arm.glb', (gltf) => {
+  loader.load('assets/models/robotic_arm.glb', (gltf) => {
     robotModel = gltf.scene;
     const rem = [];
     robotModel.traverse((c) => {
@@ -292,11 +292,6 @@ function loadArmModel() {
 
     setupScrollAnimations();
 
-    // On standalone pages (no landing spacer), canvas must be visible immediately
-    if (!document.querySelector('.landing-spacer')) {
-      canvas.style.opacity = '1';
-    }
-
     // Show scroll indicator once model is loaded AND full-screen animation is done
     const si = document.querySelector('.scroll-indicator');
     if (si) {
@@ -313,22 +308,20 @@ function loadArmModel() {
       }
     }
 
-    // Start effector cycling after loading animation completes (homepage only)
-    if (document.querySelector('.landing-spacer')) {
-      function beginAutoCycle() {
-        setTimeout(() => startEffectorAutoCycling(), 800);
-      }
-      if (!document.documentElement.classList.contains('loading')) {
-        beginAutoCycle();
-      } else {
-        const acObs = new MutationObserver(() => {
-          if (!document.documentElement.classList.contains('loading')) {
-            acObs.disconnect();
-            beginAutoCycle();
-          }
-        });
-        acObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-      }
+    // Start effector cycling after loading animation completes
+    function beginAutoCycle() {
+      setTimeout(() => startEffectorAutoCycling(), 800);
+    }
+    if (!document.documentElement.classList.contains('loading')) {
+      beginAutoCycle();
+    } else {
+      const acObs = new MutationObserver(() => {
+        if (!document.documentElement.classList.contains('loading')) {
+          acObs.disconnect();
+          beginAutoCycle();
+        }
+      });
+      acObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     }
   }, undefined, (err) => {
     console.warn('[arm-3d] Load failed:', err);
@@ -340,9 +333,9 @@ function loadArmModel() {
 // EFFECTOR LOADING (unchanged)
 // ==========================================
 const effPaths = [
-  { path: '/armatrix/assets/models/little_robot_ball.glb', label: 'Visual Inspection' },
-  { path: '/armatrix/assets/models/end-effector-painting_2.glb', label: 'Painting' },
-  { path: '/armatrix/assets/models/end-effector-welding_2.glb', label: 'Welding' },
+  { path: 'assets/models/little_robot_ball.glb', label: 'Visual Inspection' },
+  { path: 'assets/models/end-effector-painting_2.glb', label: 'Painting' },
+  { path: 'assets/models/end-effector-welding_2.glb', label: 'Welding' },
 ];
 const EFF_SCALE = [0.10, 0.30, 0.35], EFF_NUDGE = [-0.05, -0.05, 0];
 const effColors = [
@@ -735,13 +728,13 @@ function setupScrollAnimations() {
         if (rv) {
           document.body.appendChild(rv);
           gsap.set(rv, { position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', zIndex: 3, opacity: 1, overwrite: true });
-          const fadeTarget = document.querySelector('.use-cases-section');
-          if (fadeTarget) {
+          const band = document.querySelector('.backed-by-band-top');
+          if (band) {
             rv._fadeST = gsap.to(rv, {
               opacity: 0,
               ease: 'power2.in',
               scrollTrigger: {
-                trigger: fadeTarget,
+                trigger: band,
                 start: 'top bottom',
                 end: 'top 50%',
                 scrub: 0.3,
@@ -1208,13 +1201,13 @@ function setupMobileScrollAndHotspots() {
         if (rv) {
           document.body.appendChild(rv);
           gsap.set(rv, { position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', zIndex: 3, opacity: 1, overwrite: true });
-          const fadeTarget = document.querySelector('.use-cases-section');
-          if (fadeTarget) {
+          const band = document.querySelector('.backed-by-band-top');
+          if (band) {
             rv._fadeST = gsap.to(rv, {
               opacity: 0,
               ease: 'power2.in',
               scrollTrigger: {
-                trigger: fadeTarget,
+                trigger: band,
                 start: 'top bottom',
                 end: 'top 40%',
                 scrub: 0.3,
@@ -1335,7 +1328,7 @@ function setupMobileScrollAndHotspots() {
   const revealVideoMobile = document.getElementById('a3d-reveal-video');
   if (revealVideoMobile) {
     const src = revealVideoMobile.querySelector('source');
-    if (src) src.src = '/armatrix/assets/videos/mask-video/portrait_video.mp4';
+    if (src) src.src = 'assets/videos/mask-video/portrait_video.mp4';
     revealVideoMobile.addEventListener('loadeddata', function() {
       this.currentTime = 1;
     }, { once: true });

@@ -68,22 +68,13 @@
 }
 
 
-/* Static cards row (homepage standalone) */
-.arm-intro-cards-row {
-    display: flex;
-    gap: 2vw;
-    position: absolute;
-    bottom: 5vh;
-    left: 5vw;
-    right: 5vw;
-    z-index: 1;
-}
-
 /* Static image cards with gradient border */
 .arm-intro-image-card {
-    position: relative;
-    flex: 1;
+    position: absolute;
+    bottom: 5vh;
+    will-change: transform;
     z-index: 1;
+    display: inline-block;
     background: linear-gradient(135deg, #ffc864 0%, #96b464 100%);
     padding: 2px;
     border-radius: 1.5rem;
@@ -129,17 +120,12 @@
 
 .arm-intro-image {
     display: block;
-    width: 100%;
+    width: auto;
     height: auto;
-    max-height: 45vh;
     object-fit: contain;
     position: relative;
     z-index: 1;
-}
-
-/* Active card shows gradient glow behind image */
-.arm-intro-card-active .arm-intro-gradient-glow {
-    opacity: 1;
+    /* Max dimensions set dynamically by JavaScript */
 }
 
 
@@ -227,20 +213,6 @@
 
     .arm-intro-heading {
         font-size: clamp(1.8rem, 5vw, 2.5rem);
-    }
-
-    .arm-intro-cards-row {
-        position: relative;
-        bottom: auto;
-        left: auto;
-        right: auto;
-        flex-direction: column;
-        gap: 1rem;
-        margin-top: 2rem;
-    }
-
-    .arm-intro-image {
-        max-height: 30vh;
     }
 
     /* Hide desktop cards, show mobile wrapper */

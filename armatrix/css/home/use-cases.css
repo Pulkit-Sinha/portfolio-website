@@ -151,19 +151,6 @@
     opacity: 1;
 }
 
-/* White-bg theme — uniform light background across use-cases + bottom grid */
-body.white-bg .use-cases-section {
-    background-color: #FFFFFF;
-}
-
-body.white-bg .use-cases-section .section-arrow {
-    color: rgba(0, 0, 0, 0.85);
-}
-
-body.white-bg .use-cases-section .section-text {
-    color: rgba(0, 0, 0, 0.85);
-}
-
 /* Windows: slightly smaller to avoid overflow */
 .os-windows .num-title {
     font-size: clamp(1.1rem, 1.6vw, 2rem);

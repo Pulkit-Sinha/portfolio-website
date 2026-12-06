@@ -9,19 +9,24 @@ export function initBackgroundTransitions() {
 }
 
 function setupContactBackgroundTransition() {
+    // Background transition now handled by timeline animation
+    // Careers section trigger disabled to prevent conflicts
+    // The timeline animation adds/removes white-bg class during its fade phase
+
+    // Keep this as a fallback for setting background colors
     ScrollTrigger.create({
-        trigger: '.use-cases-section',
+        trigger: '#careers',
         start: 'top bottom',
         end: 'top bottom',
         invalidateOnRefresh: true,
         refreshPriority: -1,
         onEnter: () => {
             setBackgroundColor(COLORS.WHITE);
-            document.body.classList.add('white-bg');
+            // Don't toggle white-bg class here - timeline handles it
         },
         onLeaveBack: () => {
             setBackgroundColor(COLORS.BLACK);
-            document.body.classList.remove('white-bg');
+            // Don't toggle white-bg class here - timeline handles it
         }
     });
 }

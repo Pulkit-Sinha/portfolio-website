@@ -297,11 +297,6 @@ body.white-bg .contact-heading {
     background: linear-gradient(to bottom, #000000 0%, #000000 80%, rgba(0, 0, 0, 0) 100%);
     padding: 2rem 2rem 4rem 2rem;
     pointer-events: none;
-    transition: transform 0.35s ease;
-}
-
-.fixed-navbar.navbar-hidden {
-    transform: translateY(-100%);
 }
 
 .navbar-content {

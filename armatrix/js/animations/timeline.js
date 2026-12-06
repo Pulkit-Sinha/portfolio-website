@@ -101,8 +101,7 @@ function getScaledSettings(scale, centerY = null, baseCenterY = null) {
     };
 }
 
-export function initTimeline(options = {}) {
-    const { fadeToWhite = true, scrollBreak = true } = options;
+export function initTimeline() {
     // Check if mobile on init
     function setupTimeline() {
         if (isMobile() || isTouchDevice()) {
@@ -316,7 +315,7 @@ export function initTimeline(options = {}) {
         scaledSettings
     );
 
-    setupTimelineScrollAnimation(waveDots, connectingLine, timelineEvents, timelineConnectors, scaledSettings, scale, { fadeToWhite, scrollBreak });
+    setupTimelineScrollAnimation(waveDots, connectingLine, timelineEvents, timelineConnectors, scaledSettings, scale);
 }
 
 function scaleTimelineCards(timelineEvents, scale) {
@@ -476,7 +475,7 @@ function updateEventPositions(index, x, y, cardRectIndices, timelineConnectors, 
     }
 }
 
-function setupTimelineScrollAnimation(waveDots, connectingLine, timelineEvents, timelineConnectors, scaledSettings, scale, { fadeToWhite = true, scrollBreak = true } = {}) {
+function setupTimelineScrollAnimation(waveDots, connectingLine, timelineEvents, timelineConnectors, scaledSettings, scale) {
     const timelineSection = document.querySelector('.timeline-section');
     const timelineWrapper = document.querySelector('.timeline-wrapper');
 
@@ -518,13 +517,13 @@ function setupTimelineScrollAnimation(waveDots, connectingLine, timelineEvents, 
     const fadeStartTime = scaledPhase1 + scaledPhase2;
     const fadeThreshold = fadeStartTime / (fadeStartTime + fadeToWhiteDuration);
 
-    const toggleWhiteBg = fadeToWhite ? (progress) => {
+    const toggleWhiteBg = (progress) => {
         if (progress >= fadeThreshold) {
             document.body.classList.add('white-bg');
         } else {
             document.body.classList.remove('white-bg');
         }
-    } : () => {};
+    };
 
     gsap.set(timelineWrapper, { x: 0 });
 
@@ -558,7 +557,6 @@ function setupTimelineScrollAnimation(waveDots, connectingLine, timelineEvents, 
             onUpdate: (self) => toggleWhiteBg(self.progress),
             onRefresh: (self) => toggleWhiteBg(self.progress),
             onLeave: (self) => {
-                if (!scrollBreak) return;
                 window.scrollTo(0, self.end);
                 scrollBreakActive = true;
                 window.addEventListener('wheel', blockScroll, { passive: false });
@@ -599,25 +597,23 @@ function setupTimelineScrollAnimation(waveDots, connectingLine, timelineEvents, 
         duration: scaledPhase2
     }, scaledPhase1);
 
-    if (fadeToWhite) {
-        tl.to(timelineWrapper, {
-            x: -totalHorizontalScroll,
-            ease: 'none',
-            duration: fadeToWhiteDuration
-        }, fadeStartTime);
-    }
+    // Phase 3: Hold at end position during fade-to-white scroll region
+    tl.to(timelineWrapper, {
+        x: -totalHorizontalScroll,
+        ease: 'none',
+        duration: fadeToWhiteDuration
+    }, fadeStartTime);
 
     // Animate wave dots and cards
     animateWaveElements(tl, waveDots, connectingLine, timelineEvents, timelineConnectors);
 
-    if (fadeToWhite) {
-        requestAnimationFrame(() => {
-            const st = ScrollTrigger.getById('timeline-scroll');
-            if (st && st.progress >= fadeThreshold) {
-                document.body.classList.add('white-bg');
-            }
-        });
-    }
+    // Handle browser-restored scroll position (back-nav, refresh)
+    requestAnimationFrame(() => {
+        const st = ScrollTrigger.getById('timeline-scroll');
+        if (st && st.progress >= fadeThreshold) {
+            document.body.classList.add('white-bg');
+        }
+    });
 
     // Recalculate pin positions after all assets finish loading
     if (document.readyState === 'complete') {
