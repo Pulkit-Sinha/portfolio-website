@@ -1,0 +1,208 @@
+/* ========================================
+   Arm Description Section
+   ======================================== */
+.arm-description-section {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: auto;
+    position: relative;
+    z-index: 2;
+    background-color: #000000;
+    overflow: hidden;
+    scroll-snap-align: start;
+}
+
+/* Desktop Version */
+.arm-description-desktop {
+    width: 100%;
+    position: relative;
+}
+
+.arm-description-image {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3381 / 1902;
+    display: block;
+}
+
+/* Mobile Version */
+.arm-description-mobile {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.arm-curl-mobile-image {
+    display: none;
+}
+
+.arm-mobile-text-container {
+    display: none;
+}
+
+.arm-mobile-dots {
+    display: none;
+}
+
+/* Responsive adjustments - mobile and touch devices */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+    /* Restore fixed height for mobile: layout uses absolutely-positioned children */
+    .arm-description-section {
+        height: 100vh;
+    }
+
+    /* Hide desktop, show mobile */
+    .arm-description-desktop {
+        display: none;
+    }
+
+    .arm-description-mobile {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #000000;
+    }
+
+    .arm-curl-mobile-image {
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+    }
+
+    /* Swipeable text container */
+    .arm-mobile-text-container {
+        display: block;
+        position: absolute;
+        bottom: 15vh;
+        left: 0;
+        right: 0;
+        width: 100%;
+        max-width: 100vw;
+        overflow: hidden;
+        touch-action: pan-y;
+        box-sizing: border-box;
+        mix-blend-mode: difference;
+    }
+
+    .arm-mobile-text-wrapper {
+        display: flex;
+        transition: transform 0.3s ease;
+        will-change: transform;
+    }
+
+    .arm-mobile-text-slide {
+        min-width: 100%;
+        width: 100%;
+        flex-shrink: 0;
+        text-align: center;
+        padding: 0 1.5rem;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        box-sizing: border-box;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .arm-mobile-text-slide.active {
+        opacity: 1;
+    }
+
+    .arm-mobile-text-slide h3 {
+        font-family: 'Raleway', sans-serif;
+        font-size: 1.4rem;
+        font-weight: 400;
+        color: #ffffff;
+        margin: 0 0 0.5rem 0;
+        letter-spacing: 0.02em;
+        line-height: 1.3;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        max-width: 100%;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .arm-mobile-text-slide p {
+        font-family: 'Raleway', sans-serif;
+        font-size: 1rem;
+        font-weight: 400;
+        color: #ffffff;
+        line-height: 1.4;
+        letter-spacing: 0.02em;
+        margin: 0;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        max-width: 100%;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Dots navigation */
+    .arm-mobile-dots {
+        display: flex;
+        position: absolute;
+        bottom: 8vh;
+        left: 50%;
+        transform: translateX(-50%);
+        gap: 0.75rem;
+        z-index: 20;
+        mix-blend-mode: difference;
+    }
+
+    .arm-mobile-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .arm-mobile-dot.active {
+        background: #ffffff;
+        transform: scale(1.2);
+    }
+}
+
+/* Touch devices in portrait (tablets): push text and dots lower */
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) and (min-width: 769px) {
+    .arm-mobile-text-container {
+        bottom: 8vh;
+    }
+
+    .arm-mobile-dots {
+        bottom: 3vh;
+    }
+}
+
+/* Touch devices in landscape (tablets): use the desktop image instead */
+@media (hover: none) and (pointer: coarse) and (orientation: landscape) and (min-width: 769px) {
+    .arm-description-section {
+        height: auto;
+    }
+
+    .arm-description-desktop {
+        display: block;
+    }
+
+    .arm-description-mobile {
+        display: none;
+    }
+}

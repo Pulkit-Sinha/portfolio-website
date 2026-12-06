@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" class="loading">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Armatrix builds robotic arms for confined and hazardous spaces, enabling inspection and maintenance of critical industrial infrastructure without human risk.">
+
+    <link rel="canonical" href="https://armatrix.in/">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://armatrix.in/">
+    <meta property="og:title" content="Armatrix">
+    <meta property="og:description" content="Armatrix builds robotic arms for confined and hazardous spaces, enabling inspection and maintenance of critical industrial infrastructure without human risk.">
+    <meta property="og:image" content="https://pulkit-sinha.com/armatrix/assets/images/logo/armatrix_banner.jpg">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://armatrix.in/">
+    <meta name="twitter:title" content="Armatrix">
+    <meta name="twitter:description" content="Armatrix builds robotic arms for confined and hazardous spaces, enabling inspection and maintenance of critical industrial infrastructure without human risk.">
+    <meta name="twitter:image" content="https://pulkit-sinha.com/armatrix/assets/images/logo/armatrix_banner.jpg">
+
+    <title>Armatrix</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <script>if(/Windows/.test(navigator.userAgent))document.documentElement.classList.add('os-windows');</script>
+
+    <!-- Preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <!-- Preload critical assets -->
+    <link rel="preload" as="image" href="assets/images/logo/Logo_2_white.webp" type="image/webp">
+
+    <!-- Modulepreload for faster module initialization -->
+    <link rel="modulepreload" href="js/main.js">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bundled and minified CSS -->
+    <link rel="stylesheet" href="css/styles.min.css">
+
+    <!-- GSAP -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <!-- Utility functions for fluid code -->
+    <script>
+        window.isMobile = function() { return window.matchMedia('(max-width: 768px)').matches; };
+        window.isTouchDevice = function() { return window.matchMedia('(hover: none) and (pointer: coarse)').matches; };
+    </script>
+</head>
+<body class="loading">
+
+    <!-- ============================================
+         LANDING PAGE SECTION (identical to main)
+         ============================================ -->
+    <!-- Navigation Bar — outside landing-section so it's not hidden by opacity fade -->
+    <nav class="navbar">
+        <div class="navbar-logo">
+            <img src="assets/images/logo/Logo_2_white.webp" alt="Armatrix Logo">
+        </div>
+        <div class="navbar-links">
+            <a href="/armatrix/journey/" target="_blank" rel="noopener noreferrer">JOURNEY</a>
+            <a href="/armatrix/tech/" target="_blank" rel="noopener noreferrer">TECH</a>
+            <a href="https://armatrix.in/careers" target="_blank" rel="noopener noreferrer">CAREERS</a>
+            <a href="/armatrix/blog/" target="_blank" rel="noopener noreferrer">BLOG</a>
+            <a href="#contact" class="nav-scroll-link">CONTACT</a>
+        </div>
+        <!-- Mobile Menu Button -->
+        <button class="mobile-menu-button" aria-label="Toggle menu">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+        </button>
+    </nav>
+
+    <!-- Mobile Menu Overlay — must be outside .landing-section to escape its stacking context -->
+    <div class="mobile-menu-overlay">
+        <div class="mobile-menu-content">
+            <a href="/armatrix/journey/" target="_blank" rel="noopener noreferrer" class="mobile-menu-link">JOURNEY</a>
+            <a href="/armatrix/tech/" target="_blank" rel="noopener noreferrer" class="mobile-menu-link">TECH</a>
+            <a href="https://armatrix.in/careers" target="_blank" rel="noopener noreferrer" class="mobile-menu-link">CAREERS</a>
+            <a href="/armatrix/blog/" target="_blank" rel="noopener noreferrer" class="mobile-menu-link">BLOG</a>
+            <a href="#contact" class="mobile-menu-link nav-scroll-link">CONTACT</a>
+        </div>
+    </div>
+
+    <section class="landing-section">
+        <!-- Full screen fluid canvas -->
+        <canvas id="fluid-canvas"></canvas>
+
+        <!-- Loading Screen -->
+        <div id="loader" class="loader">
+            <div class="loader-text">
+                <span class="word word-1">access</span>
+                <span class="word word-2">revolutionized</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cursor Circle — persists across entire site -->
+    <div class="loader-cursor-circle"></div>
+
+    <!-- Scroll Indicator — persists into 3D arm section, fades when arm moves -->
+    <div class="scroll-indicator">
+        <div class="scroll-content">
+            <div class="scroll-square scroll-square-left">
+                <img src="assets/images/logo/Logo_2_white.webp" alt="Armatrix" class="scroll-square-logo">
+            </div>
+            <span class="scroll-text">SCROLL</span>
+            <div class="scroll-square scroll-square-right">
+                <img src="assets/images/logo/Logo_2_white.webp" alt="Armatrix" class="scroll-square-logo">
+            </div>
+        </div>
+        <svg class="scroll-wave-svg" preserveAspectRatio="none">
+            <path class="scroll-wave-path-left" d="" fill="none" stroke="rgba(255, 255, 255, 0.9)" stroke-width="2"/>
+            <path class="scroll-wave-path-right" d="" fill="none" stroke="rgba(255, 255, 255, 0.9)" stroke-width="2"/>
+        </svg>
+    </div>
+
+    <!-- Spacer for fixed landing section -->
+    <div class="landing-spacer"></div>
+
+    <!-- Arm Intro / Description Section -->
+    <section class="arm-intro-section">
+        <div class="arm-intro-content">
+            <h1 class="arm-intro-heading">
+                <span class="arm-intro-heading-line arm-intro-label-line" style="--fill-progress: 100%">Snake-like Robotic Arm</span>
+                <span class="arm-intro-heading-line" style="--fill-progress: 100%">Robotic arms designed to</span>
+                <span class="arm-intro-heading-line" style="--fill-progress: 100%">inspect tight spaces within</span>
+                <span class="arm-intro-heading-line" style="--fill-progress: 100%">complex machinery</span>
+            </h1>
+        </div>
+        <!-- Desktop: Static image cards -->
+        <div class="arm-intro-cards-row">
+            <div class="arm-intro-image-card">
+                <div class="arm-intro-gradient-glow"></div>
+                <div class="arm-intro-images-clip">
+                    <img src="assets/images/arm-intro/Frame 1.png" alt="Step 1: Access point" class="arm-intro-image" loading="lazy">
+                </div>
+            </div>
+            <div class="arm-intro-image-card">
+                <div class="arm-intro-gradient-glow"></div>
+                <div class="arm-intro-images-clip">
+                    <img src="assets/images/arm-intro/Frame 2.png" alt="Step 2: Inspection region" class="arm-intro-image" loading="lazy">
+                </div>
+            </div>
+            <div class="arm-intro-image-card arm-intro-card-active">
+                <div class="arm-intro-gradient-glow"></div>
+                <div class="arm-intro-images-clip">
+                    <img src="assets/images/arm-intro/Frame 3.png" alt="Step 3: Operation complete" class="arm-intro-image" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Use Cases Section -->
+    <section class="use-cases-section">
+        <div class="section-label">
+            <span class="section-arrow">→</span>
+            <span class="section-text">USE CASES</span>
+        </div>
+
+        <div class="use-cases-wrapper">
+            <div class="use-case-item" data-speed="-300">
+                <div class="use-case-num" data-speed="-600">
+                    <span class="num-slash">/001</span>
+                    <span class="num-title">INSPECTION</span>
+                </div>
+                <div class="use-case-card">
+                    <video class="card__video" loop muted playsinline preload="none">
+                        <source src="assets/videos/use-cases/visual-4s.mp4" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+
+            <div class="use-case-item" data-speed="-400">
+                <div class="use-case-num" data-speed="-600">
+                    <span class="num-slash">/002</span>
+                    <span class="num-title">PAINTING</span>
+                </div>
+                <div class="use-case-card">
+                    <video class="card__video" loop muted playsinline preload="none">
+                        <source src="assets/videos/use-cases/painting-4s.mp4" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+
+            <div class="use-case-item" data-speed="-500">
+                <div class="use-case-num" data-speed="-600">
+                    <span class="num-slash">/003</span>
+                    <span class="num-title">WELDING</span>
+                </div>
+                <div class="use-case-card">
+                    <video class="card__video" loop muted playsinline preload="none">
+                        <source src="assets/videos/use-cases/welding-4s.mp4" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom Grid: Contact + Careers + Blog -->
+    <div class="bottom-grid">
+        <!-- Contact Section -->
+        <section id="contact" class="contact-section">
+            <div class="container">
+                <div class="section-label">
+                    <span class="section-arrow">→</span>
+                    <span class="section-text">CONTACT</span>
+                </div>
+                <h1 class="contact-heading">Get in touch</h1>
+                <div class="contact-email-wrapper">
+                    <p class="contact-subtext">Start a conversation</p>
+                    <a href="mailto:contact@armatrix.in" class="contact-email gradient-text">contact@armatrix.in</a>
+                </div>
+                <div class="contact-address-wrapper">
+                    <p class="contact-address-label">Our Office:</p>
+                    <address class="contact-address">
+                        4th Floor, 444 Jai Tower<br>
+                        Sri Balaji Krupa Layout<br>
+                        RK Hegde Nagar<br>
+                        Bengaluru - 560077
+                    </address>
+                    <a href="https://maps.app.goo.gl/Kpwd1GqWbXLMFqMT7" target="_blank" rel="noopener noreferrer" class="contact-map-link">
+                        View on Map
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Careers Section -->
+        <section id="careers" class="content-section">
+            <div class="container">
+                <div class="section-label">
+                    <span class="section-arrow">→</span>
+                    <span class="section-text">CAREERS</span>
+                </div>
+                <div class="section-content">
+                    <p>Join us in pushing the boundaries of robotics and automation. We're looking for passionate innovators to shape the future.</p>
+                    <a href="https://armatrix.in/careers" target="_blank" rel="noopener noreferrer" class="section-cta-btn">
+                        View Open Positions
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Blog Section -->
+        <section id="blog" class="content-section">
+            <div class="container">
+                <div class="section-label">
+                    <span class="section-arrow">→</span>
+                    <span class="section-text">BLOGS</span>
+                </div>
+                <div class="section-content">
+                    <p>Stories from the frontier of robotics innovation. Deep dives into technology, applications, and the future we're building.</p>
+                    <a href="/armatrix/blog/" target="_blank" rel="noopener noreferrer" class="section-cta-btn">
+                        Read Our Articles
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+    <!-- Footer -->
+    <script src="js/utils/footer.js" data-dark="false"></script>
+    </div>
+    <script>
+        (function() {
+            var f = document.querySelector('.footer');
+            var g = document.querySelector('.bottom-grid');
+            if (f && g) g.appendChild(f);
+        })();
+    </script>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

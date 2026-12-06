@@ -1,0 +1,389 @@
+/* ========================================
+   Navigation Bar
+   ======================================== */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    padding: 1.5rem 15%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 1.2s ease-out, transform 1.2s ease-out;
+    pointer-events: none;
+    background: transparent;
+}
+
+.navbar.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.navbar.navbar-hidden {
+    transform: translateY(-100%);
+    pointer-events: none;
+    transition: transform 0.35s ease;
+}
+
+.navbar-logo img {
+    display: block;
+    width: clamp(7rem, 8.75vw, 8.75rem);
+    height: clamp(7rem, 8.75vw, 8.75rem);
+    object-fit: contain;
+    transition: filter 0.8s ease;
+}
+
+body.white-bg .navbar-logo img {
+    filter: brightness(0);
+}
+
+.navbar-links {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 2rem;
+}
+
+.navbar-links a {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 1.1rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.65);
+    text-decoration: none;
+    letter-spacing: 0.12em;
+    transition: color 0.8s ease;
+    text-transform: uppercase;
+    position: relative;
+}
+
+body.white-bg .navbar-links a {
+    color: rgba(0, 0, 0, 0.65);
+}
+
+body.white-bg .navbar-links a:hover {
+    color: rgba(0, 0, 0, 0.95);
+}
+
+/* Arrow removed - replaced with underline */
+/* .navbar-links a::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    color: rgba(255, 255, 255, 0.95);
+} */
+
+.navbar-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.95);
+    transition: width 0.3s ease, background 0.8s ease;
+}
+
+.navbar-links a:hover {
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.navbar-links a:hover::after {
+    width: 100%;
+}
+
+body.white-bg .navbar-links a::after {
+    background: rgba(0, 0, 0, 0.95);
+}
+
+/* Mobile menu elements - hidden on desktop */
+.mobile-menu-button,
+.mobile-menu-overlay {
+    display: none;
+}
+
+/* ========================================
+   Scroll Indicator
+   ======================================== */
+.scroll-indicator {
+    position: fixed;
+    top: 92.5vh;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    z-index: 4;
+    opacity: 0;
+    transition: opacity 1.2s ease-out 0.3s;
+    pointer-events: none;
+    width: 100vw;
+}
+
+.scroll-indicator.visible {
+    opacity: 1;
+}
+
+.scroll-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.scroll-text {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: linear-gradient(to right,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(255, 255, 255, 0.95) var(--fill-progress, 0%),
+        transparent var(--fill-progress, 0%),
+        transparent 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.25);
+    color: transparent;
+}
+
+.scroll-square {
+    width: 28px;
+    height: 28px;
+    background: #000000;
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    transition: background 0.4s ease-out, border-color 0.4s ease-out, box-shadow 0.4s ease-out;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.scroll-square.scrolling {
+    border-color: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 1);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.8), 0 0 15px rgba(255, 255, 255, 0.4);
+}
+
+.scroll-square-logo {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    filter: brightness(1.2);
+    transition: filter 0.4s ease-out;
+}
+
+.scroll-square.scrolling .scroll-square-logo {
+    filter: invert(1) brightness(0.3);
+}
+
+.scroll-wave-svg {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 100vw;
+    height: 200px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.scroll-wave-path-left,
+.scroll-wave-path-right {
+    stroke: rgba(255, 255, 255, 0.9);
+    stroke-width: 2;
+    fill: none;
+    stroke-dasharray: 10 3;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
+}
+
+/* ========================================
+   Loader / Loading Screen
+   ======================================== */
+.loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background: transparent;
+    z-index: 100;
+    overflow: hidden;
+    transition: z-index 0.5s step-end, opacity 0.5s ease-out;
+    pointer-events: none;
+}
+
+.loader.background {
+    z-index: 1;
+    background: transparent;
+    opacity: 1 !important;
+    pointer-events: none;
+}
+
+/* Keep cursor circle on top always */
+.loader.background .loader-cursor-circle {
+    z-index: 3 !important;
+    pointer-events: none !important;
+}
+
+/* Cursor following circle */
+.loader-cursor-circle {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: clamp(0.9rem, 1.125vw, 1.125rem);
+    height: clamp(0.9rem, 1.125vw, 1.125rem);
+    background: rgba(255, 255, 255, 0);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    will-change: transform;
+    opacity: 0;
+    transition: opacity 1.5s ease, background 1.5s ease, box-shadow 1.5s ease;
+    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+}
+
+.loader-cursor-circle.fade-in {
+    opacity: 1 !important;
+    background: rgba(255, 255, 255, 1);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.6), 0 0 30px rgba(255, 255, 255, 0.3);
+    transition: background 0.8s ease, box-shadow 0.8s ease;
+}
+
+body.white-bg .loader-cursor-circle.fade-in {
+    background: rgba(0, 0, 0, 1);
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Fluid simulation canvas - full screen with circular mask */
+#fluid-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    z-index: 1; /* Below loader text and cursor circle */
+    pointer-events: auto;
+    clip-path: circle(0px at center);
+    filter: blur(0px) contrast(1) brightness(1);
+    opacity: 1;
+    transition: clip-path 0.8s ease-out; /* Only transition clip-path, blur handled by JS */
+}
+
+/* Grain overlay effect - applied when canvas has .blurred class */
+#fluid-canvas.blurred::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 2;
+    animation: grain 8s steps(10) infinite;
+}
+
+@keyframes grain {
+    0%, 100% { transform: translate(0, 0); }
+    10% { transform: translate(-5%, -10%); }
+    20% { transform: translate(-15%, 5%); }
+    30% { transform: translate(7%, -25%); }
+    40% { transform: translate(-5%, 25%); }
+    50% { transform: translate(-15%, 10%); }
+    60% { transform: translate(15%, 0%); }
+    70% { transform: translate(0%, 15%); }
+    80% { transform: translate(3%, 25%); }
+    90% { transform: translate(-10%, 10%); }
+}
+
+/* Loader text */
+.loader-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 4.5rem;
+    font-weight: 300;
+    color: var(--color-white);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.loader-text .word {
+    display: inline-block;
+    opacity: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.loader-text .word-1 {
+    margin-right: 0.5em;
+    font-weight: 300;
+}
+
+.loader-text .word-2 {
+    font-weight: 700;
+}
+
+.loader-text .word.fade-in {
+    animation: wordFadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.loader-text .word.fade-out {
+    animation: wordFadeOutUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes wordFadeInUp {
+    0% {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes wordFadeOutUp {
+    0% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+}
+
+/* ========================================
+   Gradient Text Utility
+   ======================================== */
+.gradient-text {
+    background: linear-gradient(135deg, #ffc864 0%, #96b464 100%);
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+}

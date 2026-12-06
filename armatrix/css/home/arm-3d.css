@@ -1,0 +1,1041 @@
+/* ==========================================
+   3D ARM SECTION
+   Scroll-driven Three.js robotic arm experience
+   All classes prefixed with a3d- to avoid conflicts
+   Brand: Raleway headings, Inter body, Syne numbers only
+   Gradient: #ffc864 → #96b464
+   ========================================== */
+
+/* === Section & Pinned Container === */
+.a3d-section {
+    position: relative;
+    width: 100%;
+    background: #000000;
+    scroll-snap-align: none !important;
+    scroll-snap-stop: unset !important;
+    /* No z-index — children layer individually in root stacking context */
+    /* Backstop: prevents section from collapsing to 100vh if ScrollTrigger pin is never created
+       (e.g. GLB load races with the 4400ms loader timer, or WebGL init fails). */
+    min-height: 1430vh;
+}
+
+.a3d-pinned {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: visible;
+    background: #000000;
+}
+
+/* Ambient gradient overlay — gold/teal light pools on dark background, fades in via GSAP */
+.a3d-pinned::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse 80% 50% at 12% 18%, rgba(255, 200, 100, 0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 45% at 85% 78%, rgba(120, 180, 120, 0.055) 0%, transparent 65%),
+        radial-gradient(ellipse 90% 60% at 55% 5%, rgba(220, 180, 80, 0.03) 0%, transparent 80%),
+        radial-gradient(ellipse 50% 40% at 90% 20%, rgba(80, 160, 160, 0.04) 0%, transparent 60%);
+    pointer-events: none;
+    opacity: var(--bg-texture-opacity, 0);
+}
+
+/* === Video reveal — fills viewport behind 3D canvas, hidden initially === */
+.a3d-reveal-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+}
+
+/* === 3D Arm Canvas — fixed position, fades in after loader === */
+#arm-3d-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* === Phase Overlay Base === */
+.a3d-phase {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+}
+
+/* === Arm Intro === */
+.a3d-intro {
+    z-index: 3;
+    padding: 5vh 5vw;
+}
+
+.a3d-intro .arm-intro-content {
+    max-width: 1400px;
+    margin: 0;
+    position: relative;
+    z-index: 3;
+}
+
+.a3d-intro .arm-intro-heading {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    margin: 0;
+}
+
+.os-windows .a3d-intro .arm-intro-heading {
+    font-size: clamp(1.8rem, 3.5vw, 3.2rem);
+    line-height: 1.2;
+    margin-bottom: 1rem;
+}
+
+.a3d-intro .arm-intro-heading-line {
+    display: block;
+    background: linear-gradient(to right,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(255, 255, 255, 0.95) var(--fill-progress, 0%),
+        rgba(255, 255, 255, 0.3) var(--fill-progress, 0%),
+        rgba(255, 255, 255, 0.3) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.a3d-intro .arm-intro-label-line {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 500;
+    margin-bottom: 2rem;
+    display: inline-block !important;
+    background: linear-gradient(to right,
+        #ffc864 0%,
+        #96b464 calc(var(--fill-progress, 0%) * 0.7),
+        #96b464 var(--fill-progress, 0%),
+        rgba(255, 255, 255, 0.3) var(--fill-progress, 0%),
+        rgba(255, 255, 255, 0.3) 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+/* Image cards inside the pinned intro phase */
+.a3d-intro .arm-intro-image-card {
+    position: absolute;
+    bottom: 5vh;
+    will-change: transform;
+    z-index: 1;
+    display: inline-block;
+    background: linear-gradient(135deg, #ffc864 0%, #96b464 100%);
+    padding: 2px;
+    border-radius: 1.5rem;
+    pointer-events: auto;
+    opacity: 0;
+}
+
+.a3d-intro .arm-intro-image-card::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    background: #000000;
+    border-radius: calc(1.5rem - 2px);
+    z-index: 0;
+}
+
+.a3d-intro .arm-intro-gradient-glow {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    background: linear-gradient(135deg, #ffc864 0%, #96b464 100%);
+    border-radius: calc(1.5rem - 2px);
+    opacity: 0;
+    z-index: 1;
+}
+
+.a3d-intro .arm-intro-images-clip {
+    position: relative;
+    border-radius: calc(1.5rem - 2px);
+    overflow: hidden;
+    background: transparent;
+    z-index: 2;
+    padding: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.a3d-intro .arm-intro-image {
+    display: block;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    position: relative;
+    z-index: 1;
+}
+
+/* Desktop/Mobile visibility toggles */
+.a3d-intro .arm-intro-mobile-only {
+    display: none;
+}
+
+.a3d-intro .arm-intro-desktop-only {
+    display: inline-block;
+}
+
+/* === Canvas === */
+/* .a3d-canvas styles moved to #arm-3d-canvas fixed positioning above */
+
+/* === Content overlay layer === */
+.a3d-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* === Content Block Cards (Sections 1-4) === */
+.a3d-card {
+    position: absolute;
+    width: 350px;
+    background: rgba(18, 16, 12, 0.75);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    padding: 0;
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 200, 100, 0.08);
+    border-left: 2px solid rgba(255, 200, 100, 0.2);
+    box-shadow:
+        0 0 0 0.5px rgba(255, 200, 100, 0.04) inset,
+        0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
+        0 20px 50px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    text-align: left;
+    overflow: visible;
+    pointer-events: auto;
+}
+
+/* Top accent bar — brand gradient with glow */
+.a3d-card::after {
+    content: '';
+    position: absolute;
+    top: 1.4rem;
+    left: 1.8rem;
+    width: var(--a3d-bar, 0%);
+    height: 2px;
+    background: linear-gradient(90deg, #ffc864, #96b464);
+    z-index: 2;
+    border-radius: 1px;
+    box-shadow: 0 0 8px rgba(255, 200, 100, 0.4), 0 0 20px rgba(255, 200, 100, 0.1);
+}
+
+/* Connector line — repurposed as dark overlay for active/inactive states */
+.a3d-card::before {
+    display: none;
+}
+
+/* === Active/Inactive State System (mirrors timeline card styling) === */
+
+.a3d-card.a3d-active,
+.a3d-card.a3d-inactive,
+.a3d-effector-card.a3d-active,
+.a3d-effector-card.a3d-inactive {
+    background: linear-gradient(135deg, #ffc864 0%, #96b464 100%);
+    transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.a3d-card.a3d-active::before,
+.a3d-card.a3d-inactive::before,
+.a3d-effector-card.a3d-active::before,
+.a3d-effector-card.a3d-inactive::before {
+    display: block;
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #000;
+    border-radius: 0.9rem;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.4s ease;
+}
+
+/* ACTIVE: gradient visible, overlay hidden, dark text, enhanced glow, lift */
+.a3d-card.a3d-active,
+.a3d-effector-card.a3d-active {
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-left: 2px solid rgba(0, 0, 0, 0.2);
+    box-shadow: 0 8px 40px rgba(255, 200, 100, 0.4);
+}
+.a3d-card.a3d-active::before,
+.a3d-effector-card.a3d-active::before { opacity: 0; }
+.a3d-card.a3d-active::after,
+.a3d-effector-card.a3d-active::after {
+    background: linear-gradient(90deg, rgba(0,0,0,0.25), rgba(0,0,0,0.15));
+    box-shadow: none;
+}
+.a3d-card.a3d-active .a3d-card-index,
+.a3d-effector-card.a3d-active .a3d-card-index { color: rgba(0, 0, 0, 0.5); }
+.a3d-card.a3d-active .a3d-card-tag,
+.a3d-effector-card.a3d-active .a3d-card-tag { color: rgba(0, 0, 0, 0.45); }
+.a3d-card.a3d-active .a3d-card-divider,
+.a3d-effector-card.a3d-active .a3d-card-divider { background: linear-gradient(90deg, rgba(0, 0, 0, 0.2), transparent); }
+.a3d-card.a3d-active .a3d-value,
+.a3d-card.a3d-active .a3d-num,
+.a3d-effector-card.a3d-active .a3d-value,
+.a3d-effector-card.a3d-active .a3d-num { color: rgba(0, 0, 0, 0.9); }
+.a3d-card.a3d-active .a3d-label,
+.a3d-effector-card.a3d-active .a3d-label { color: rgba(0, 0, 0, 0.7); }
+
+/* INACTIVE: overlay visible, subdued border/shadow, original text */
+.a3d-card.a3d-inactive,
+.a3d-effector-card.a3d-inactive {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 2px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+}
+.a3d-card.a3d-inactive::before,
+.a3d-effector-card.a3d-inactive::before { opacity: 1; }
+.a3d-card.a3d-inactive::after,
+.a3d-effector-card.a3d-inactive::after {
+    background: linear-gradient(90deg, #ffc864, #96b464);
+    box-shadow: 0 0 8px rgba(255, 200, 100, 0.4), 0 0 20px rgba(255, 200, 100, 0.1);
+    z-index: 2;
+}
+.a3d-card.a3d-inactive .a3d-card-index,
+.a3d-effector-card.a3d-inactive .a3d-card-index { color: rgba(255, 200, 100, 0.5); }
+.a3d-card.a3d-inactive .a3d-card-tag,
+.a3d-effector-card.a3d-inactive .a3d-card-tag { color: rgba(150, 180, 100, 0.4); }
+.a3d-card.a3d-inactive .a3d-card-divider,
+.a3d-effector-card.a3d-inactive .a3d-card-divider { background: linear-gradient(90deg, rgba(255, 200, 100, 0.15), transparent); }
+.a3d-card.a3d-inactive .a3d-value,
+.a3d-card.a3d-inactive .a3d-num,
+.a3d-effector-card.a3d-inactive .a3d-value,
+.a3d-effector-card.a3d-inactive .a3d-num { color: #fff; }
+.a3d-card.a3d-inactive .a3d-label,
+.a3d-effector-card.a3d-inactive .a3d-label { color: #8a8a8a; }
+
+/* Reveal card active/inactive states */
+.a3d-reveal-card.a3d-active,
+.a3d-reveal-card.a3d-inactive {
+    background: linear-gradient(135deg, #ffc864 0%, #96b464 100%);
+    transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+.a3d-reveal-card.a3d-active > *,
+.a3d-reveal-card.a3d-inactive > * {
+    position: relative;
+    z-index: 1;
+}
+.a3d-reveal-card.a3d-active::after,
+.a3d-reveal-card.a3d-inactive::after {
+    display: block;
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #000;
+    border-radius: 0.9rem;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.4s ease;
+}
+.a3d-reveal-card.a3d-active {
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-left: 2px solid rgba(0, 0, 0, 0.2);
+    box-shadow: 0 8px 40px rgba(255, 200, 100, 0.4);
+}
+.a3d-reveal-card.a3d-active::after { opacity: 0; }
+.a3d-reveal-card.a3d-active .a3d-value,
+.a3d-reveal-card.a3d-active .a3d-num { color: rgba(0, 0, 0, 0.9); -webkit-text-fill-color: rgba(0, 0, 0, 0.9); }
+.a3d-reveal-card.a3d-active .a3d-label { color: rgba(0, 0, 0, 0.7); }
+.a3d-reveal-card.a3d-active .a3d-reveal-index { color: rgba(0, 0, 0, 0.5); }
+.a3d-reveal-card.a3d-active .a3d-reveal-accent {
+    background: linear-gradient(90deg, rgba(0,0,0,0.25), rgba(0,0,0,0.15));
+    box-shadow: none;
+}
+
+.a3d-reveal-card.a3d-inactive {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 2px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+}
+.a3d-reveal-card.a3d-inactive::after { opacity: 1; }
+.a3d-reveal-card.a3d-inactive .a3d-value,
+.a3d-reveal-card.a3d-inactive .a3d-num { color: #fff; -webkit-text-fill-color: #fff; }
+.a3d-reveal-card.a3d-inactive .a3d-label { color: #8a8a8a; }
+.a3d-reveal-card.a3d-inactive .a3d-reveal-index { color: rgba(255, 200, 100, 0.5); }
+
+/* Cards 01 & 02: same size as all other cards (no overrides) */
+
+/* Card positions */
+.a3d-card[data-card="01"] { top: 28%; left: 10vw; }
+.a3d-card[data-card="02"] { top: 60%; left: 10vw; }
+.a3d-card[data-card="03"] { top: 18%; right: 10vw; left: auto; }
+.a3d-card[data-card="04"] { top: 18%; left: 10vw; }
+.a3d-card[data-card="05"] { top: 15vh; right: 10vw; left: auto; }
+
+/* === Card Inner === */
+.a3d-card-inner {
+    padding: 1.8rem 2rem 1.6rem;
+    position: relative;
+    z-index: 1;
+    width: 350px;
+    height: 225px;
+    overflow: hidden;
+}
+
+.os-windows .a3d-card {
+    width: 295px;
+}
+
+.os-windows .a3d-card-inner {
+    width: 295px;
+    height: 190px;
+    padding: 1.4rem 1.6rem 1.2rem;
+}
+
+/* Card 03: pull slightly away from the arm model */
+.os-windows .a3d-card[data-card="03"] {
+    top: 10%;
+    right: 4vw;
+}
+
+/* Effector cards: restore larger size (more text) */
+.os-windows .a3d-effector-card {
+    width: 330px;
+}
+
+.os-windows .a3d-effector-card .a3d-card-inner {
+    width: 330px;
+    height: 255px;
+    padding: 1.6rem 1.8rem 1.4rem;
+}
+
+.a3d-card-index {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: rgba(255, 200, 100, 0.5);
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.a3d-card-tag {
+    display: block;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(150, 180, 100, 0.4);
+    margin-bottom: 0.7rem;
+}
+
+.a3d-card-divider {
+    display: block;
+    width: 36px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 200, 100, 0.15), transparent);
+    margin-bottom: 0.7rem;
+}
+
+/* Feature value text — Raleway for headings (brand kit) */
+.a3d-value {
+    font-size: 1.0rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+    color: #fff;
+    letter-spacing: 0;
+    line-height: 1.25;
+    font-family: var(--font-display);
+}
+
+/* Numeric values — Raleway for clean uniform sizing */
+.a3d-num {
+    font-size: 1.0rem;
+    letter-spacing: 0;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 0.35rem;
+    font-family: var(--font-display);
+    color: #fff;
+    white-space: nowrap;
+}
+
+/* Label text — Inter for body (brand kit) */
+.a3d-label {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 0.85rem;
+    color: #8a8a8a;
+    line-height: 1.55;
+    font-weight: 400;
+    letter-spacing: 0.015em;
+}
+
+/* === Effector Info Cards === */
+.a3d-effector-card {
+    position: absolute;
+    right: 8vw;
+    top: 20%;
+    transform: none;
+    width: 350px;
+    padding: 0;
+    z-index: 10;
+    background: rgba(18, 16, 12, 0.75);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 200, 100, 0.08);
+    border-left: 2px solid rgba(255, 200, 100, 0.2);
+    box-shadow:
+        0 0 0 0.5px rgba(255, 200, 100, 0.04) inset,
+        0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
+        0 20px 50px rgba(0, 0, 0, 0.5);
+    overflow: visible;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.a3d-effector-card::before {
+    display: none;
+}
+
+.a3d-effector-card::after {
+    content: '';
+    position: absolute;
+    top: 1.4rem;
+    left: 1.8rem;
+    width: var(--a3d-bar, 0%);
+    height: 2px;
+    background: linear-gradient(90deg, #ffc864, #96b464);
+    z-index: 2;
+    border-radius: 1px;
+    box-shadow: 0 0 8px rgba(255, 200, 100, 0.4), 0 0 20px rgba(255, 200, 100, 0.1);
+}
+
+/* === Effector Label Indicator === */
+.a3d-effector-label {
+    position: absolute;
+    bottom: 6vh;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255, 200, 100, 0.7);
+    background: rgba(18, 16, 12, 0.7);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    padding: 0.45rem 1.3rem;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(255, 200, 100, 0.1);
+    border-left: 2px solid rgba(255, 200, 100, 0.2);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* === Reveal Section (Section 5) === */
+.a3d-reveal {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.a3d-reveal-card {
+    position: absolute;
+    width: 250px;
+    height: 150px;
+    overflow: hidden;
+    background: rgba(18, 16, 12, 0.75);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    padding: 1.4rem 1.6rem 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 200, 100, 0.08);
+    border-left: 2px solid rgba(255, 200, 100, 0.2);
+    box-shadow:
+        0 0 0 0.5px rgba(255, 255, 255, 0.08) inset,
+        0 1px 0 0 rgba(255, 255, 255, 0.1) inset,
+        0 0 30px rgba(255, 200, 100, 0.04),
+        0 20px 50px rgba(0, 0, 0, 0.35);
+    text-align: left;
+    opacity: 0;
+    overflow: visible;
+    pointer-events: auto;
+    transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+        box-shadow 0.5s ease,
+        background 0.5s ease;
+}
+
+.a3d-reveal-card:hover {
+    background: rgba(24, 22, 16, 0.8);
+    border-left-color: rgba(255, 200, 100, 0.35);
+    box-shadow:
+        0 0 0 0.5px rgba(255, 200, 100, 0.06) inset,
+        0 1px 0 0 rgba(255, 255, 255, 0.06) inset,
+        0 0 40px rgba(255, 200, 100, 0.06),
+        0 30px 70px rgba(0, 0, 0, 0.5);
+}
+
+/* Gradient border — always visible, intensifies on hover */
+.a3d-reveal-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 0.9rem;
+    padding: 1px;
+    background: linear-gradient(135deg,
+        rgba(255, 200, 100, 0.35),
+        rgba(255, 200, 100, 0.0) 50%,
+        rgba(150, 180, 100, 0.25));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0.5;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+}
+
+.a3d-reveal-card:hover::before {
+    opacity: 1;
+}
+
+/* Accent bar — brand gradient with glow */
+.a3d-reveal-accent {
+    width: 90%;
+    height: 2px;
+    background: linear-gradient(90deg, #ffc864, #96b464);
+    border-radius: 1px;
+    margin-bottom: 0.7rem;
+    box-shadow: 0 0 8px rgba(255, 200, 100, 0.4), 0 0 24px rgba(255, 200, 100, 0.1);
+}
+
+.a3d-reveal-index {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: rgba(255, 200, 100, 0.5);
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+/* Connector lines — hidden on reveal cards for clean look */
+.a3d-reveal-card::after {
+    display: none;
+}
+
+.a3d-reveal-card.a3d-pos-5:not(.a3d-active):not(.a3d-inactive)::after {
+    display: none;
+}
+
+.a3d-reveal-card .a3d-value {
+    font-size: 1.0rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+    margin-top: 0.8rem;
+    line-height: 1.25;
+    letter-spacing: 0;
+    color: #fff;
+    -webkit-text-fill-color: #fff;
+}
+
+.a3d-reveal-card .a3d-num {
+    font-size: 1.0rem;
+    margin-bottom: 0.3rem;
+    color: #fff;
+    -webkit-text-fill-color: #fff;
+}
+
+.a3d-reveal-card .a3d-label {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #8a8a8a;
+    letter-spacing: 0.015em;
+}
+
+/* Card positions — around the 3D model, clear of arm + effectors */
+.a3d-pos-1 { top: 5%; left: 2%; }
+.a3d-pos-2 { top: 5%; right: 2%; left: auto; }
+.a3d-pos-3 { top: 55%; left: 1%; }
+.a3d-pos-4 { top: 55%; right: 1%; left: auto; }
+.a3d-pos-5 { bottom: 4%; left: 50%; top: auto; transform: translateX(-50%); }
+
+/* === Mobile Fallback === */
+.a3d-fallback {
+    display: none;
+}
+
+/* === Loading overlay — transparent so fluid/hero shows through === */
+.a3d-loader {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    transition: opacity 0.6s ease;
+    pointer-events: none;
+}
+
+.a3d-loader-inner {
+    text-align: center;
+}
+
+.a3d-loader-spinner {
+    width: 40px;
+    height: 40px;
+    border: 2px solid rgba(255, 200, 100, 0.15);
+    border-top-color: #ffc864;
+    border-radius: 50%;
+    animation: a3d-spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+}
+
+@keyframes a3d-spin {
+    to { transform: rotate(360deg); }
+}
+
+.a3d-loader-text {
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #777777;
+}
+
+.a3d-loader.a3d-loaded {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ==========================================
+   MOBILE RESPONSIVE — exact same animation, smaller cards
+   ========================================== */
+@media (max-width: 768px) {
+    /* Override desktop min-height with mobile scroll distance */
+    .a3d-section { min-height: 690vh; }
+
+    /* Hide fallback — full 3D on mobile */
+    .a3d-fallback {
+        display: none !important;
+    }
+
+    /* GPU compositing hints for smoother scroll */
+    #arm-3d-canvas {
+        will-change: contents;
+    }
+    .a3d-pinned {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Cards: compact for mobile screens */
+    .a3d-card {
+        max-width: 160px;
+    }
+
+    .a3d-card-inner {
+        width: auto;
+        height: auto;
+        padding: 1rem 1rem 0.9rem;
+    }
+
+    .a3d-card-index {
+        display: none;
+    }
+
+    .a3d-card-tag {
+        font-size: 0.4rem;
+        letter-spacing: 0.3em;
+        margin-bottom: 0.4rem;
+    }
+
+    .a3d-card-divider {
+        width: 20px;
+        margin-bottom: 0.4rem;
+    }
+
+    .a3d-value {
+        font-size: 0.9rem;
+    }
+
+    .a3d-num {
+        font-size: 1.1rem;
+    }
+
+    .a3d-label {
+        font-size: 0.55rem;
+    }
+
+    .a3d-effector-card .a3d-label {
+        font-size: 0.55rem;
+    }
+
+    /* Card 01 & 02: same size as all other cards */
+
+    /* Pulled inward + pushed down so cards don't overlap the arm model */
+    .a3d-card[data-card="01"] { top: 28%; left: 18vw; }
+    .a3d-card[data-card="02"] { top: 62%; left: 18vw; }
+    .a3d-card[data-card="03"] { top: 55%; left: 10vw; right: auto; }
+    .a3d-card[data-card="04"] { top: 55%; left: 5vw; }
+    .a3d-card[data-card="05"] { top: 15vh; right: 18vw; left: auto; }
+
+    /* Accent line — adjust for smaller mobile padding */
+    .a3d-card::after {
+        top: 0.4rem;
+        left: 1rem;
+    }
+
+    /* Hide connector lines on mobile */
+    .a3d-card::before {
+        display: none;
+    }
+
+    /* Effector cards — pulled inward so border doesn't clip */
+    .a3d-effector-card {
+        max-width: 160px;
+        left: 4vw;
+        right: auto;
+        top: 10%;
+        transform: none;
+    }
+
+    .a3d-effector-card::after {
+        top: 0.7rem;
+        left: 0.9rem;
+    }
+
+    .a3d-effector-card .a3d-card-inner {
+        width: auto;
+        height: auto;
+        padding: 0.8rem 0.9rem 0.7rem;
+    }
+
+    .a3d-effector-card .a3d-value {
+        font-size: 0.85rem;
+    }
+
+    .a3d-effector-card .a3d-label {
+        font-size: 0.55rem;
+    }
+
+    /* Hide all connector lines on mobile */
+    .a3d-effector-card::before,
+    .a3d-reveal-card::after {
+        display: none;
+    }
+
+    /* Effector label */
+    .a3d-effector-label {
+        font-size: 0.6rem;
+        padding: 0.4rem 1rem;
+    }
+
+    /* Reveal cards — compact, arranged around diagonal arm */
+    .a3d-reveal-card {
+        max-width: 130px;
+        padding: 0.6rem 0.8rem;
+    }
+
+    .a3d-reveal-card .a3d-value {
+        font-size: 0.75rem;
+        margin-top: 0.4rem;
+    }
+
+    .a3d-reveal-card .a3d-num {
+        font-size: 0.75rem;
+    }
+
+    .a3d-reveal-card .a3d-label {
+        font-size: 0.5rem;
+    }
+
+    .a3d-reveal-accent {
+        margin-bottom: 0.3rem;
+    }
+
+    .a3d-reveal-index {
+        font-size: 0.45rem;
+        margin-bottom: 0.2rem;
+    }
+
+    /* Reveal — same as desktop layout, pos-1/2 beside the box */
+    .a3d-pos-1 { top: 20%; left: 2%; }
+    .a3d-pos-2 { top: 20%; right: 2%; left: auto; }
+    .a3d-pos-3 { top: 50%; left: 2%; }
+    .a3d-pos-4 { top: 50%; right: 2%; left: auto; }
+    .a3d-pos-5 { bottom: 3%; left: 50%; top: auto; transform: translateX(-50%); }
+
+    /* Reveal connector lines: hide on mobile */
+    .a3d-reveal-card::after {
+        display: none;
+    }
+
+    /* Arm-intro phase: mobile adjustments */
+    .a3d-intro {
+        padding: 3vh 5vw 2vh;
+    }
+
+    .a3d-intro .arm-intro-heading {
+        font-size: clamp(1.6rem, 5vw, 2.2rem);
+    }
+
+    /* Show all 3 image cards on mobile (same as desktop — all visible at once) */
+    .a3d-intro .arm-intro-desktop-only {
+        display: inline-block !important;
+    }
+
+    /* Hide swipeable — replaced by the 3-card desktop layout */
+    .a3d-intro .arm-intro-mobile-only {
+        display: none !important;
+    }
+
+    /* ── Mobile Hotspot System ── */
+
+    /* Hotspot dot — subtle gold glow + large invisible touch target */
+    .a3d-hotspot {
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: rgba(255, 200, 100, 1);
+        border: 2px solid rgba(255, 200, 100, 0.9);
+        box-shadow:
+            0 0 8px rgba(255, 200, 100, 0.8),
+            0 0 20px rgba(255, 200, 100, 0.4),
+            0 0 40px rgba(255, 200, 100, 0.15);
+        z-index: 20;
+        transform: translate(-50%, -50%);
+        pointer-events: auto;
+        will-change: left, top;
+        cursor: pointer;
+    }
+
+    /* Invisible touch target — 44px min tap area */
+    .a3d-hotspot::after {
+        content: '';
+        position: absolute;
+        top: -18px;
+        left: -18px;
+        right: -18px;
+        bottom: -18px;
+    }
+
+    /* Concentric pulse rings — subtle */
+    .a3d-hotspot-ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(255, 200, 100, 0.5);
+        transform: translate(-50%, -50%) scale(1);
+        animation: a3d-ring-pulse 3s ease-out infinite;
+        pointer-events: none;
+    }
+
+    .a3d-hotspot-ring:nth-child(2) {
+        animation-delay: 1s;
+    }
+
+    @keyframes a3d-ring-pulse {
+        0%   { transform: translate(-50%, -50%) scale(1);   opacity: 0.5; }
+        100% { transform: translate(-50%, -50%) scale(3);   opacity: 0; }
+    }
+
+    /* Tap hint — shown first time hotspots appear */
+    .a3d-tap-hint {
+        position: fixed;
+        bottom: 12vh;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: 'Inter', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 400;
+        letter-spacing: 0.12em;
+        color: rgba(255, 255, 255, 0.7);
+        z-index: 20;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        white-space: nowrap;
+    }
+
+    .a3d-tap-hint-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: rgba(255, 200, 100, 1);
+        box-shadow: 0 0 6px rgba(255, 200, 100, 0.6);
+        animation: a3d-hint-pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes a3d-hint-pulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    /* Countdown label during hotspot interaction */
+    .a3d-hotspot-countdown {
+        position: absolute;
+        bottom: 5vh;
+        right: 20vw;
+        left: auto;
+        z-index: 25;
+        pointer-events: none;
+    }
+
+}
+
+/* Small phones (360px and below) */
+@media (max-width: 400px) {
+    .a3d-intro .arm-intro-heading {
+        font-size: clamp(1.2rem, 4.5vw, 1.6rem);
+        line-height: 1.15;
+    }
+
+    .a3d-intro {
+        padding: 3vh 4vw;
+    }
+}

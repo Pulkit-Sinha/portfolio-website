@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Insights from the Armatrix team on robotics, hardware, data, and building a deep tech company from the ground up.">
+
+    <link rel="canonical" href="https://armatrix.in/blog">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://armatrix.in/blog">
+    <meta property="og:title" content="Blog - Armatrix">
+    <meta property="og:description" content="Insights from the Armatrix team on robotics, hardware, data, and building a deep tech company from the ground up.">
+    <meta property="og:image" content="https://pulkit-sinha.com/armatrix/assets/images/logo/armatrix_banner.jpg">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://armatrix.in/blog">
+    <meta name="twitter:title" content="Blog - Armatrix">
+    <meta name="twitter:description" content="Insights from the Armatrix team on robotics, hardware, data, and building a deep tech company from the ground up.">
+    <meta name="twitter:image" content="https://pulkit-sinha.com/armatrix/assets/images/logo/armatrix_banner.jpg">
+
+    <title>Blog - Armatrix</title>
+    <link rel="icon" href="../favicon.ico" type="image/x-icon">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/pages.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/blog-page.css">
+
+    <!-- GSAP -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <!-- Three.js (for pixel distortion) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+    <!-- Blog Animations (must be after GSAP + Three.js defer scripts) -->
+    <script defer src="../js/animations/particles.js"></script>
+    <script defer src="../js/animations/blog-animations.js"></script>
+</head>
+<body>
+    <!-- Fixed Navbar -->
+    <div class="fixed-navbar fade-in-nav">
+        <div class="navbar-content">
+            <div class="navbar-logo">
+                <a href="/armatrix/">
+                    <img src="../assets/images/logo/Logo_2_white.webp" alt="Armatrix Logo" width="120" height="120">
+                </a>
+            </div>
+            <div class="navbar-title">
+                <a href="#top">
+                    <span class="section-arrow">→</span>
+                    <span class="section-text">BLOG</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ SECTION 1: HERO ═══ -->
+    <section class="blog-hero-section" id="top">
+        <div class="blog-hero_heading">
+            <h1 class="hero-title">Insights & Updates</h1>
+            <p class="hero-paragraph">Stories from the frontier of robotics innovation. Deep dives into technology, applications, and the future we're building.</p>
+        </div>
+    </section>
+
+    <!-- ═══ SECTION 2: ALL ARTICLES — Timeline ═══ -->
+    <section class="blogList-section">
+
+        <div class="blogList-track">
+            <div class="blogList-line">
+                <div class="blogList-line-fill"></div>
+                <div class="blogList-endpoint"></div>
+            </div>
+
+            <!-- Blog 1 -->
+            <div class="blogList-row left-card">
+                <a href="./hardware-unlocks-data/" class="blogList-item" data-index="0">
+                    <div class="blogList-visual">
+                        <canvas class="pixel-placeholder" width="600" height="300" data-src="../assets/images/blog/hardware_unlocks_data.webp"></canvas>
+                        <img class="sharp-image" src="../assets/images/blog/hardware_unlocks_data.webp" alt="Hardware Unlocks Data" loading="lazy">
+                    </div>
+                    <div class="blogList-content">
+                        <h3 class="blogList-title" data-scramble>Hardware Unlocks Data</h3>
+                        <div class="blogList-meta">
+                            <span class="blogList-date">Feb 3, 2026</span>
+                            <span class="blogList-dot"></span>
+                            <span class="blogList-read">3 min read</span>
+                        </div>
+                    </div>
+                </a>
+                <div class="blogList-context right-text">
+                    <h4 class="context-headline">Bridging the Physical Divide</h4>
+                    <p class="context-paragraph">Why most robotics companies fail to build defensible moats. Hardware that actively accesses previously unreachable spaces creates proprietary data that compounds over time, building a lasting advantage.</p>
+                </div>
+            </div>
+
+            <!-- Blog 2 -->
+            <div class="blogList-row right-card">
+                <div class="blogList-context left-text">
+                    <h4 class="context-headline">Solving Geometric Constraints</h4>
+                    <p class="context-paragraph">Physical access is the fundamental constraint in industrial automation. Discover how continuum robotics elegantly solves the geometry problem that traditional rigid robots fundamentally cannot overcome.</p>
+                </div>
+                <a href="./access-the-last-bottleneck/" class="blogList-item" data-index="1">
+                    <div class="blogList-visual">
+                        <canvas class="pixel-placeholder" width="600" height="300" data-src="../assets/images/blog/access-the-last-bottleneck.webp"></canvas>
+                        <img class="sharp-image" src="../assets/images/blog/access-the-last-bottleneck.webp" alt="Access: Last Bottleneck" loading="lazy">
+                    </div>
+                    <div class="blogList-content">
+                        <h3 class="blogList-title" data-scramble>Access: Last Bottleneck</h3>
+                        <div class="blogList-meta">
+                            <span class="blogList-date">Feb 3, 2026</span>
+                            <span class="blogList-dot"></span>
+                            <span class="blogList-read">4 min read</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Blog 3 -->
+            <div class="blogList-row left-card">
+                <a href="./building-out-of-college/" class="blogList-item" data-index="2">
+                    <div class="blogList-visual">
+                        <canvas class="pixel-placeholder" width="600" height="300" data-src="../assets/images/blog/building-out-of-college.webp"></canvas>
+                        <img class="sharp-image" src="../assets/images/blog/building-out-of-college.webp" alt="Building Out Of College" loading="lazy">
+                    </div>
+                    <div class="blogList-content">
+                        <h3 class="blogList-title" data-scramble>Building Out Of College</h3>
+                        <div class="blogList-meta">
+                            <span class="blogList-date">Oct 9, 2024</span>
+                            <span class="blogList-dot"></span>
+                            <span class="blogList-read">3 min read</span>
+                        </div>
+                    </div>
+                </a>
+                <div class="blogList-context right-text">
+                    <h4 class="context-headline">From IIT to Industry</h4>
+                    <p class="context-paragraph">The story of how three IIT Kanpur students turned their IAC-award-winning research into a leading robotics startup. A journey from their first fellowship to building robust proof of concepts.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <script src="../js/utils/footer.js"></script>
+
+
+</body>
+</html>

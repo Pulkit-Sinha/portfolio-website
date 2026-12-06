@@ -6,6 +6,10 @@
 /family/*
   X-Robots-Tag: noindex
 
+# Archived pre-rebrand armatrix.in — duplicate of company content, keep out of search
+/armatrix/*
+  X-Robots-Tag: noindex
+
 # Versioned assets — cache aggressively (1 year)
 # These filenames don't change, but contents rarely do
 /assets/fonts/*

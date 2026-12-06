@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Armatrix snake-like robotic arm — 3D interactive experience showcasing dimensions, AI navigation, actuation, and modular end effectors.">
+
+    <link rel="canonical" href="https://armatrix.in/tech">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://armatrix.in/tech">
+    <meta property="og:title" content="Tech - Armatrix">
+    <meta property="og:description" content="Armatrix snake-like robotic arm — 3D interactive experience showcasing dimensions, AI navigation, actuation, and modular end effectors.">
+    <meta property="og:image" content="https://pulkit-sinha.com/armatrix/assets/images/logo/armatrix_banner.jpg">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://armatrix.in/tech">
+    <meta name="twitter:title" content="Tech - Armatrix">
+    <meta name="twitter:description" content="Armatrix snake-like robotic arm — 3D interactive experience showcasing dimensions, AI navigation, actuation, and modular end effectors.">
+    <meta name="twitter:image" content="https://pulkit-sinha.com/armatrix/assets/images/logo/armatrix_banner.jpg">
+
+    <title>Tech - Armatrix</title>
+    <link rel="icon" href="../favicon.ico" type="image/x-icon">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Preload critical assets -->
+    <link rel="preload" as="fetch" href="/armatrix/assets/models/robotic_arm.glb" crossorigin>
+    <link rel="preload" as="fetch" href="https://cdn.jsdelivr.net/npm/three@0.183.0/examples/jsm/libs/draco/draco_wasm_wrapper.js" crossorigin>
+    <link rel="preload" as="fetch" href="https://cdn.jsdelivr.net/npm/three@0.183.0/examples/jsm/libs/draco/draco_decoder.wasm" crossorigin>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components.css">
+
+    <link rel="stylesheet" href="../css/home/arm-3d.css">
+    <link rel="stylesheet" href="../css/pages.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/tech-page.css">
+
+    <!-- GSAP -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <!-- Three.js import map -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.183.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.183.0/examples/jsm/",
+            "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.mjs"
+        }
+    }
+    </script>
+
+    <script>
+        window.isMobile = function() { return window.matchMedia('(max-width: 768px)').matches; };
+        window.isTouchDevice = function() { return window.matchMedia('(hover: none) and (pointer: coarse)').matches; };
+    </script>
+</head>
+<body>
+    <!-- Fixed Navbar -->
+    <div class="fixed-navbar fade-in-nav">
+        <div class="navbar-content">
+            <div class="navbar-logo">
+                <a href="/armatrix/">
+                    <img src="../assets/images/logo/Logo_2_white.webp" alt="Armatrix Logo" width="120" height="120">
+                </a>
+            </div>
+            <div class="navbar-title">
+                <a href="#top">
+                    <span class="section-arrow">→</span>
+                    <span class="section-text">TECH</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3D Arm Canvas — body level, fixed position -->
+    <canvas id="arm-3d-canvas"></canvas>
+
+    <section class="a3d-section" id="arm-3d-section">
+        <!-- Pinned viewport container (stays fixed during scroll) -->
+        <div class="a3d-pinned" id="arm-3d-pinned">
+
+            <!-- Video reveal — hidden initially, fades in as logo zooms -->
+            <video class="a3d-reveal-video" id="a3d-reveal-video" muted loop playsinline preload="none">
+                <source src="../assets/videos/mask-video/websitelandscapevideo.mp4" type="video/mp4">
+            </video>
+
+            <!-- ── Detailed 3D Specs ── -->
+            <div class="a3d-overlay">
+                <!-- Section 1: Dimensions -->
+                <div class="a3d-card a3d-left" id="a3d-card-01" data-card="01">
+                    <div class="a3d-card-inner">
+                        <div class="a3d-card-index">01</div>
+                        <div class="a3d-card-tag">DIMENSIONS</div>
+                        <div class="a3d-card-divider"></div>
+                        <div class="a3d-value a3d-num">3 - 5 m</div>
+                        <div class="a3d-label">Reach length for deep-access operations</div>
+                    </div>
+                </div>
+                <div class="a3d-card a3d-left" id="a3d-card-02" data-card="02">
+                    <div class="a3d-card-inner">
+                        <div class="a3d-card-index">02</div>
+                        <div class="a3d-card-tag">DIMENSIONS</div>
+                        <div class="a3d-card-divider"></div>
+                        <div class="a3d-value a3d-num">50 - 150 mm</div>
+                        <div class="a3d-label">Ultra-slim cross-section diameter</div>
+                    </div>
+                </div>
+
+                <!-- Section 2: AI Navigation -->
+                <div class="a3d-card a3d-right" id="a3d-card-03" data-card="03">
+                    <div class="a3d-card-inner">
+                        <div class="a3d-card-index">03</div>
+                        <div class="a3d-card-tag">INTELLIGENCE</div>
+                        <div class="a3d-card-divider"></div>
+                        <div class="a3d-value">AI-Powered<br>Navigation</div>
+                        <div class="a3d-label">Realtime adaptability in complex workspaces</div>
+                    </div>
+                </div>
+
+                <!-- Section 3: Actuation -->
+                <div class="a3d-card a3d-left" id="a3d-card-04" data-card="04">
+                    <div class="a3d-card-inner">
+                        <div class="a3d-card-index">04</div>
+                        <div class="a3d-card-tag">ACTUATION</div>
+                        <div class="a3d-card-divider"></div>
+                        <div class="a3d-value">External Actuation<br>System</div>
+                        <div class="a3d-label">Designed for safe operation in hazardous conditions</div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Modular End Effector -->
+                <div class="a3d-card a3d-right" id="a3d-card-05" data-card="05">
+                    <div class="a3d-card-inner">
+                        <div class="a3d-card-index">05</div>
+                        <div class="a3d-card-tag">MODULARITY</div>
+                        <div class="a3d-card-divider"></div>
+                        <div class="a3d-value">Modular End<br>Effector</div>
+                        <div class="a3d-label">Visual Inspection | Welding | Painting</div>
+                    </div>
+                </div>
+
+                <!-- Effector info cards -->
+                <div class="a3d-effector-card" id="a3d-effector-0">
+                    <div class="a3d-card-inner">
+                        <div class="a3d-card-index">05a</div>
+                        <div class="a3d-card-tag">VISUAL INSPECTION</div>
+                        <div class="a3d-card-divider"></div>
+                        <div class="a3d-value">Inspection<br>Camera</div>
+                        <div class="a3d-label">High-resolution visual feed for remote inspection of confined spaces, welds, and structural integrity</div>
+                    </div>
+                </div>
+                <div class="a3d-effector-card" id="a3d-effector-1">
+                    <div class="a3d-card-inner">
+                        <div class="a3d-card-index">05b</div>
+                        <div class="a3d-card-tag">PAINTING</div>
+                        <div class="a3d-card-divider"></div>
+                        <div class="a3d-value">Spray<br>Nozzle</div>
+                        <div class="a3d-label">Uniform coating application in complex geometries with controlled pressure and coverage</div>
+                    </div>
+                </div>
+                <div class="a3d-effector-card" id="a3d-effector-2">
+                    <div class="a3d-card-inner">
+                        <div class="a3d-card-index">05c</div>
+                        <div class="a3d-card-tag">WELDING</div>
+                        <div class="a3d-card-divider"></div>
+                        <div class="a3d-value">Welding<br>Torch</div>
+                        <div class="a3d-label">Precision welding in hard-to-reach areas with real-time AI guidance and seam tracking</div>
+                    </div>
+                </div>
+
+                <!-- Effector label indicator -->
+                <div class="a3d-effector-label" id="arm-3d-effector-label"></div>
+            </div>
+
+            <!-- ── Grand Reveal ── -->
+            <div class="a3d-reveal">
+                <div class="a3d-reveal-card a3d-pos-1">
+                    <div class="a3d-reveal-accent"></div>
+                    <div class="a3d-reveal-index">01</div>
+                    <div class="a3d-value a3d-num">3 - 5 m</div>
+                    <div class="a3d-label">Reach Length</div>
+                </div>
+                <div class="a3d-reveal-card a3d-pos-2">
+                    <div class="a3d-reveal-accent"></div>
+                    <div class="a3d-reveal-index">02</div>
+                    <div class="a3d-value a3d-num">50 - 150 mm</div>
+                    <div class="a3d-label">Diameter</div>
+                </div>
+                <div class="a3d-reveal-card a3d-pos-3">
+                    <div class="a3d-reveal-accent"></div>
+                    <div class="a3d-reveal-index">03</div>
+                    <div class="a3d-value">Modular Effector</div>
+                    <div class="a3d-label">Inspection | Welding | Painting</div>
+                </div>
+                <div class="a3d-reveal-card a3d-pos-4">
+                    <div class="a3d-reveal-accent"></div>
+                    <div class="a3d-reveal-index">04</div>
+                    <div class="a3d-value">AI Navigation</div>
+                    <div class="a3d-label">Realtime spatial awareness</div>
+                </div>
+                <div class="a3d-reveal-card a3d-pos-5">
+                    <div class="a3d-reveal-accent"></div>
+                    <div class="a3d-reveal-index">05</div>
+                    <div class="a3d-value">External Actuation</div>
+                    <div class="a3d-label">Hazardous-safe operation</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile fallback (styled cards + image) -->
+        <div class="a3d-fallback">
+            <img src="../assets/images/arm-description/phone-arm-curl-cropped.webp" alt="Robotic Arm" class="a3d-fallback-img" loading="lazy">
+
+            <div class="a3d-mobile-specs">
+                <div class="a3d-mobile-card">
+                    <div class="a3d-mobile-card-index">/01</div>
+                    <div class="a3d-mobile-card-value">3 - 5 m</div>
+                    <div class="a3d-mobile-card-label">Reach length</div>
+                </div>
+                <div class="a3d-mobile-card">
+                    <div class="a3d-mobile-card-index">/02</div>
+                    <div class="a3d-mobile-card-value">50 - 150 mm</div>
+                    <div class="a3d-mobile-card-label">Cross-section diameter</div>
+                </div>
+            </div>
+
+            <div class="a3d-mobile-features">
+                <div class="a3d-mobile-feature">
+                    <div>
+                        <div class="a3d-mobile-feature-title">AI-Powered Navigation</div>
+                        <div class="a3d-mobile-feature-desc">Realtime adaptability in complex workspaces</div>
+                    </div>
+                </div>
+                <div class="a3d-mobile-feature">
+                    <div>
+                        <div class="a3d-mobile-feature-title">External Actuation System</div>
+                        <div class="a3d-mobile-feature-desc">Designed for safe operation in hazardous conditions</div>
+                    </div>
+                </div>
+                <div class="a3d-mobile-feature">
+                    <div>
+                        <div class="a3d-mobile-feature-title">Modular End Effector</div>
+                        <div class="a3d-mobile-feature-desc">Visual Inspection | Welding | Painting</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script type="module" src="../js/tech-page.js"></script>
+    <script type="module" src="../js/arm-3d.js"></script>
+    <script src="../js/utils/footer.js"></script>
+</body>
+</html>

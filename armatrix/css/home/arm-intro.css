@@ -1,0 +1,273 @@
+/* ========================================
+   Arm Intro Section
+   ======================================== */
+.arm-intro-section {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    width: 100%;
+    height: 100vh;
+    position: relative;
+    z-index: 2;
+    background-color: #000000;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    padding: 5vh 5vw;
+}
+
+.arm-intro-content {
+    max-width: 1400px;
+    margin: 0;
+    position: relative;
+    z-index: 2;
+}
+
+.arm-intro-heading {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.02em;
+    margin: 0;
+    margin-bottom: 2rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+.arm-intro-heading-line {
+    display: block;
+    background: linear-gradient(to right,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(255, 255, 255, 0.95) var(--fill-progress, 0%),
+        rgba(255, 255, 255, 0.3) var(--fill-progress, 0%),
+        rgba(255, 255, 255, 0.3) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.25;
+    word-break: break-word;
+}
+
+.arm-intro-label-line {
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 500;
+    margin-bottom: 2rem;
+    display: inline-block !important;
+    /* Override with gradient fill for label line only */
+    background: linear-gradient(to right,
+        #ffc864 0%,
+        #96b464 calc(var(--fill-progress, 0%) * 0.7),
+        #96b464 var(--fill-progress, 0%),
+        rgba(255, 255, 255, 0.3) var(--fill-progress, 0%),
+        rgba(255, 255, 255, 0.3) 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+}
+
+
+/* Static cards row (homepage standalone) */
+.arm-intro-cards-row {
+    display: flex;
+    gap: 2vw;
+    position: absolute;
+    bottom: 5vh;
+    left: 5vw;
+    right: 5vw;
+    z-index: 1;
+}
+
+/* Static image cards with gradient border */
+.arm-intro-image-card {
+    position: relative;
+    flex: 1;
+    z-index: 1;
+    background: linear-gradient(135deg, #ffc864 0%, #96b464 100%);
+    padding: 2px;
+    border-radius: 1.5rem;
+}
+
+/* Black background layer (always visible behind everything) */
+.arm-intro-image-card::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    background: #000000;
+    border-radius: calc(1.5rem - 2px);
+    z-index: 0;
+}
+
+/* Gradient background (hidden by default, fills behind image when visible) */
+.arm-intro-gradient-glow {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    background: linear-gradient(135deg, #ffc864 0%, #96b464 100%);
+    border-radius: calc(1.5rem - 2px);
+    opacity: 0;
+    z-index: 1;
+}
+
+.arm-intro-images-clip {
+    position: relative;
+    border-radius: calc(1.5rem - 2px);
+    overflow: hidden;
+    background: transparent;
+    z-index: 2;
+    padding: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.arm-intro-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 45vh;
+    object-fit: contain;
+    position: relative;
+    z-index: 1;
+}
+
+/* Active card shows gradient glow behind image */
+.arm-intro-card-active .arm-intro-gradient-glow {
+    opacity: 1;
+}
+
+
+/* Desktop/Mobile visibility toggles */
+.arm-intro-mobile-only {
+    display: none;
+}
+
+.arm-intro-desktop-only {
+    display: inline-block;
+}
+
+/* Mobile wrapper (original structure) */
+.arm-intro-images-wrapper {
+    position: absolute;
+    bottom: 5vh;
+    right: 0;
+    transform: translateX(100%);
+    will-change: transform;
+    z-index: 1;
+    display: inline-block;
+    background: linear-gradient(135deg, #ffc864 0%, #96b464 100%);
+    padding: 2px;
+    border-radius: 1.5rem;
+}
+
+.arm-intro-image-container {
+    position: relative;
+    opacity: 1;
+    will-change: transform;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.arm-intro-image-container[data-frame="2"],
+.arm-intro-image-container[data-frame="3"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Mobile dots navigation */
+.arm-intro-dots {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    gap: 0.75rem;
+    z-index: 10;
+}
+
+.arm-intro-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.arm-intro-dot.active {
+    background: linear-gradient(135deg, #ffc864 0%, #96b464 100%);
+    transform: scale(1.2);
+}
+
+/* Mobile/touch styles */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+    .arm-intro-section {
+        padding: 5vh 5vw;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: auto;
+        min-height: 100svh;
+        overflow: visible;
+    }
+
+    .arm-intro-content {
+        flex-shrink: 0;
+    }
+
+    .arm-intro-heading {
+        font-size: clamp(1.8rem, 5vw, 2.5rem);
+    }
+
+    .arm-intro-cards-row {
+        position: relative;
+        bottom: auto;
+        left: auto;
+        right: auto;
+        flex-direction: column;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .arm-intro-image {
+        max-height: 30vh;
+    }
+
+    /* Hide desktop cards, show mobile wrapper */
+    .arm-intro-desktop-only {
+        display: none !important;
+    }
+
+    .arm-intro-mobile-only {
+        display: inline-block;
+    }
+
+    .arm-intro-images-wrapper {
+        position: relative;
+        bottom: auto;
+        right: auto;
+        left: 50%;
+        transform: translateX(-50%);
+        margin: 2rem 0;
+        max-width: 90vw;
+    }
+
+    .arm-intro-image {
+        max-width: 80vw;
+        max-height: 35vh;
+    }
+
+    .arm-intro-dots {
+        display: flex;
+    }
+}

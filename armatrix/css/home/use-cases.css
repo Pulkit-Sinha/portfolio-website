@@ -1,0 +1,274 @@
+/* ========================================
+   Use Cases Section - Horizontal Scroll
+   ======================================== */
+
+/* Section Container — pinned during horizontal scroll */
+.use-cases-section {
+    position: relative;
+    z-index: 2;
+    background-color: #000000;
+    overflow: hidden;
+}
+
+.use-cases-section .section-label {
+    position: absolute;
+    top: 2rem;
+    left: max(2rem, calc(50vw - 700px));
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    z-index: 100;
+}
+
+.use-cases-section .section-arrow {
+    font-size: 1.5rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.use-cases-section .section-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+/* Wrapper — all cards in a single viewport row */
+.use-cases-wrapper {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    width: 100%;
+    gap: 2vw;
+    padding: 0 3vw;
+}
+
+/* Individual use case item — shares viewport width equally */
+.use-case-item {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    will-change: transform;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Numbered labels with titles positioned absolutely */
+.use-case-num {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 1);
+    z-index: 20;
+    pointer-events: none;
+    will-change: transform;
+    line-height: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.4em;
+    mix-blend-mode: difference;
+    white-space: nowrap;
+    padding: 0.5rem 1rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+.num-slash {
+    font-size: clamp(1rem, 1.4vw, 1.6rem);
+    font-weight: 600;
+    line-height: 1;
+}
+
+.num-title {
+    font-size: clamp(1.2rem, 1.8vw, 2.2rem);
+    letter-spacing: 0.08em;
+    font-weight: 800;
+    line-height: 1;
+}
+
+/* Card container — square aspect ratio */
+.use-case-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, rgba(20, 20, 20, 0.95) 0%, rgba(10, 10, 10, 0.98) 100%);
+    border-radius: 1.5rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    z-index: 2;
+    will-change: transform;
+}
+
+/* Card video */
+.use-case-card .card__video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+}
+
+
+/* Gradient border effect on hover */
+.use-case-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 1.5rem;
+    padding: 2px;
+    background: linear-gradient(
+        135deg,
+        rgba(255, 200, 100, 0.3),
+        rgba(150, 180, 100, 0.3),
+        rgba(255, 200, 100, 0.3)
+    );
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.use-case-item:hover .use-case-card::before {
+    opacity: 1;
+}
+
+/* White-bg theme — uniform light background across use-cases + bottom grid */
+body.white-bg .use-cases-section {
+    background-color: #FFFFFF;
+}
+
+body.white-bg .use-cases-section .section-arrow {
+    color: rgba(0, 0, 0, 0.85);
+}
+
+body.white-bg .use-cases-section .section-text {
+    color: rgba(0, 0, 0, 0.85);
+}
+
+/* Windows: slightly smaller to avoid overflow */
+.os-windows .num-title {
+    font-size: clamp(1.1rem, 1.6vw, 2rem);
+}
+
+.os-windows .num-slash {
+    font-size: clamp(0.9rem, 1.2vw, 1.4rem);
+}
+
+/* Responsive — tablet */
+@media (max-width: 1024px) {
+    .use-cases-wrapper {
+        gap: 1.5vw;
+        padding: 0 2vw;
+    }
+
+    .num-slash {
+        font-size: clamp(0.9rem, 1.3vw, 1.4rem);
+    }
+
+    .num-title {
+        font-size: clamp(1.1rem, 1.6vw, 1.8rem);
+    }
+}
+
+/* Responsive — mobile: revert to vertical scroll */
+@media (max-width: 768px) {
+    .use-cases-section {
+        min-height: auto;
+        padding-bottom: 2rem;
+    }
+
+    .use-cases-wrapper {
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        height: auto;
+        gap: 4vh;
+        padding: 5rem 0 4vh;
+    }
+
+    .use-case-item {
+        width: 92%;
+        flex-shrink: 1;
+    }
+
+    .use-case-card {
+        aspect-ratio: auto;
+        height: 58vh;
+    }
+
+    .use-case-num {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.3rem;
+        top: 38%;
+    }
+
+    .num-slash {
+        font-size: clamp(2rem, 3.5vw, 3rem);
+    }
+
+    .num-title {
+        font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+    }
+
+    /* Touch active state — subtle scale instead of hover */
+    .use-case-card:active {
+        transform: scale(0.98);
+        transition: transform 0.15s ease;
+    }
+
+    /* Show gradient border on mobile without hover */
+    .use-case-card::before {
+        opacity: 0.4;
+    }
+
+    .use-cases-section .section-label {
+        left: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .use-cases-section {
+        padding-bottom: 2rem;
+    }
+
+    .use-cases-wrapper {
+        gap: 4vh;
+    }
+
+    .use-case-item {
+        height: 55vh;
+    }
+
+    .use-case-num {
+        gap: 0.25rem;
+        top: 25%;
+    }
+
+    .num-slash {
+        font-size: clamp(1.5rem, 3vw, 2.5rem);
+    }
+
+    .num-title {
+        font-size: clamp(2.2rem, 4.5vw, 3.5rem);
+    }
+}
